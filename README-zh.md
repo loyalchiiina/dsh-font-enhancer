@@ -4,6 +4,8 @@
 
 > 本页是中文速查。完整文档（含英文对照、原理、FAQ、文件结构）以 [README.md](./README.md) 为准。
 
+![字体DIY 面板演示（切换语言 / 随机颜色）](docs/images/panel-demo.gif)
+
 ---
 
 ## 它到底能做什么

@@ -11,6 +11,8 @@
 
 > DeepSeek Harness（DSH）插件：右下角一颗「字」悬浮球，点开字体 DIY 面板，整站字体 / 颜色 / 字号随你调。
 
+![字体DIY 面板演示（切换语言 / 随机颜色）](docs/images/panel-demo.gif)
+
 ![字体DIY悬浮球 + 面板全貌](docs/images/ball-and-panel.png)
 
 ## 功能

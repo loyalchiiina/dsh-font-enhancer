@@ -1,3 +1,55 @@
+## 1.5.21 — 2026-12-19
+
+交互：面板内恢复语言下拉，手选即整块刷新并本地记住；按钮/头部在窄宽下自动拐行（issue #4 最终形态）
+
+- 面板头部（更新按钮左侧）恢复一个**语言下拉**：第一项「跟随系统」，其后 8 种语言用各自母语名显示（中文 / English / Русский / 日本語 / Español / Français / Deutsch / Português）。
+- **手选即生效**：选中后立刻 `rebuildPanelForLang()` 整块重建面板（标题/副标题/卡片/指南/框选条/皮肤菜单/主题下拉一起换新，原展开状态保留），并写入 `localStorage` 的 `dsh-font-enhancer-lang`；下次启动直接沿用。选回「跟随系统」即清掉本地选择、重新跟随 DSH 系统语言。
+- 优先级：**手选 > DSH 系统语言**（`ctx.locale` 快照 / `__DSH_LOCALE__` 桥 / `<html lang>` / `navigator`）；手选后不再被系统语言覆盖，未手选（默认）仍实时跟随。
+- 8 语字典各补 3 个新键（`lang.title` / `lang.auto` / `lang.hint`），共 280 键，键序一致。
+- 修两处硬编码中文：`feMarkInstalledFonts` 里的「✅ 已安装 / ⬇ 一键安装」改为走 `T("font.installed")` / `T("font.oneClick")`（英文等语言下不再残留中文）。
+- 补 `locale/ru.json`（meta.title / meta.description，俄语），locale 目录凑齐 8 种语言。
+- **按钮自动拐行**：面板按钮基线改 `white-space:normal; overflow-wrap:anywhere; word-break:break-word` + `min-height:var(--fe-h-md)`（高度随内容涨），`.dsh-fe-toolbar button`、`.dsh-fe-u-colorow`（`flex-wrap:wrap`）、`.dsh-fe-u-mini-lb`、`.dsh-fe-themeblock button`、`.dsh-fe-cf-item button`、`.dsh-fe-u-rand`、框选条按钮与 `#dsh-fe-pickbar` 一并放开折行；长词（俄语/德语/葡萄牙语）不再被挤出面板。
+- 头部在窄宽（<340px）让动作区（更新/皮肤/收起图标 + 语言下拉）整体换到第二行（`flex-wrap:wrap` + `@media (max-width:340px)`），标题不被挤。
+- 测试：jsdom 真实加载 `client.js` 跑过 8 语渲染、手选→切换→持久化→跟随系统回归（系统 zh 下手选 en，再把系统切 ru 仍为 en；选回 auto 后系统切 ja 面板变 フォント DIY）。
+
+## 1.5.20 — 2026-12-19
+
+交互：语言只跟随 DSH 系统设置，面板里不再放第二个语言开关（issue #4 最终形态）
+
+- 面板**只读**宿主语言：`ctx.locale` 快照 / `__DSH_LOCALE__` 桥 / `<html lang>` / `navigator`，不再提供面板内语言下拉、不再写 localStorage 覆盖（启动时顺手清掉 1.5.18/1.5.19 留下的旧选择，避免被钉死）。用户在 设置 → 通用 → 语言 改一次，面板跟着换。
+- 头部原来放语言下拉的位置改成一个**只读徽标**（ZH / EN / RU / … / AUTO），不是按钮、点了没反应，只告诉你当前用的是哪份语言。
+- 宿主切语言时**整块重建**面板 DOM（并保持原来的展开状态），卡片/指南/框选条/皮肤菜单/主题下拉全部一起换新；原先只刷静态标题，其余仍是旧语言。
+- 修掉一个现存 bug：语言变化后宿主真正触发的回调是 `onHostLangChange`，但订阅里包的是另一个名字，等于切语言根本不重绘。现在订阅回调直接进 `onHostLangChange`。
+- 按钮基线改弹性 + 可换行（`white-space:normal; overflow-wrap:anywhere`），德/葡长词不再被 `nowrap` 挤出面板；头部图标按钮仍固定方形。
+## 1.5.19 — 2026-12-19
+
+功能：多语言操作面板对齐 DSH 官方 8 种内置语言，并接入官方 locale 服务（issue #4 收尾）
+
+- 面板 UI 文案由 3 语言扩到 **8 语言**：中文 / English / Русский / 日本語 / Español / Français / Deutsch / Português，与 `@deepseek-ai/dsh-client-locale` 的 8 个内置 locale id（zh / en / ru / ja / es / fr / de / pt）一一对应，每份字典 277 键、键序一致。
+- 按官方规范接入 `ctx.locale` 服务：`ctx.locale.getSnapshot().active` 作为首选语言来源，`ctx.locale.subscribe()` + `ctx.on("locale/change")` 监听宿主切语言；退订函数挂在 `ctx.effect` 上随插件生命周期清理。旧的 `window.__DSH_LOCALE__` 桥与 `<html lang>` MutationObserver 保留为兜底。**只读不写**：不调用 `setLocale`，面板语言绝不回写宿主设置。
+- 语言下拉选项改由 `LANGS` 表生成（跟随系统 + 8 语言短标签），新增语言无需再改 HTML 字符串。
+- 新增 `locale/ja.json`、`locale/es.json`、`locale/fr.json`、`locale/de.json`、`locale/pt.json`，与 zh/en/ru 一起提供 8 语言 `meta.title` + `meta.description`（插件市场/设置页显示）。
+- `package.json` 的 `files` 已有 `locale/*.json` 通配，新增语言随包自动发布。
+
+## 1.5.18 — 2026-12-19
+
+修复：面板语言与 DSH 系统设置语言真正联动（issue #4 追问「不是和系统设置的语言联动吗」）
+
+- 语言来源优先级改为：**面板下拉显式选择 > DSH 系统语言 > 浏览器语言 > 中文**。1.5.17 首次安装时读的是 `navigator.language`，中文系统下永远回落中文，看起来像「没跟系统联动」。
+- DSH 系统语言取自 `@deepseek-ai/dsh-client-locale` 同步的 `<html lang>`（设置 → 通用 → 语言写入 `profiles/<profile>/cordis.patch.yml` 的 `locale.preference`）；桌面端若有 `window.__DSH_LOCALE__` 桥则优先用它，实时性更好。
+- 新增实时跟随：`MutationObserver` 监听 `<html lang>`、`__DSH_LOCALE__.onChange` 监听宿主切换，宿主改语言后面板文案（标题/副标题/按钮提示/卡片/主题/皮肤菜单）即时刷新，无需刷新页面。
+- 语言下拉新增「跟随系统 / Follow system / Как в системе」选项（`value=auto`，清除本地覆盖）；切换语言后就地刷新静态文案，不再需要重建面板。
+- 面板自己的语言选择只作用于本插件，**不回写宿主语言**，避免两个语言开关互相打架。
+
+## 1.5.17 — 2026-12-19
+
+功能：多语言操作面板（中文 / English / Русский）
+
+- 面板全部 UI 文案（标题、区域卡片、主题方案、全局统一、框选工具条、字体安装、快速上手指南、设置分区、推荐插件列表、皮肤菜单）接入三语言，运行时按宿主语言自动选择（`navigator.language`：zh / en / ru），并在面板右上角新增语言切换下拉，可随时手动切换、立即重绘。
+- 新增 `locale/en.json`、`locale/ru.json`，与 `locale/zh.json` 一起提供 `meta.title` + `meta.description` 三语言（供插件市场/设置页显示）。
+- 区域名做「显示本地化、存储保留原名」：内置区域（左侧栏/对话区/输入区…）与分组名按当前语言显示，用户自定义区域名保持原样，主题方案与已存配置不受影响。
+- 回应 issue #4（Please add english or russian translation）。
+
 ## 1.5.16 — 2026-11-26
 
 性能：删除 5s 空转定时器

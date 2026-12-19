@@ -3,6 +3,10 @@
 > **功能描述**：全局字体 DIY 神器：界面任意位置的字体大小、字重、颜色与字体族都能改，可逐个元素也可整体生效，调完把悬浮球隐藏即可。不用写 CSS、不用重启。适配 DSH 内核 0.2.2-rc.1。
 >
 > **English**: Global font DIY: change size, weight, colour and family at any place in the DSH interface, per element or for the whole window, then hide the floating ball when you are done. No CSS writing and no restart. Adapts DSH kernel 0.2.2-rc.1.
+>
+> **Русский**: Глобальный DIY шрифтов: меняйте размер, насыщенность, цвет и семейство шрифта в любом месте интерфейса DSH — для отдельного элемента или всего окна, затем скройте плавающий шар. Без CSS и без перезапуска. Совместимо с ядром DSH 0.2.2-rc.1.
+>
+> **多语言 / Multi-language**: 面板支持 中文 / English / 日本語 / Español / Français / Deutsch / Русский / Português **共 8 种语言**（对齐 DSH 官方内置 locale），**默认跟随 DSH 系统语言**（设置 → 通用 → 语言），经官方 `ctx.locale` 服务实时联动；改语言有两种方式：① 跟着系统走（默认）——到 设置 → 通用 → 语言 改一次，面板实时跟着换；② 在面板右上角的语言下拉里手选 8 种语言之一（选「跟随系统」可收回），手选后立即整块刷新并记在本地，不再被系统语言覆盖。The panel UI ships **8 languages** (中文 / English / 日本語 / Español / Français / Deutsch / Русский / Português) matching the official DSH built-in locales, **follows the DSH system language by default** (Settings → General → Language) through the official `ctx.locale` service; change it two ways: ① follow the system (default) — set it in Settings → General → Language and the panel follows live; ② pick one of the 8 languages from the language dropdown in the panel's top-right (choose “Follow system” to revert); a manual pick rebuilds the whole panel at once and is remembered locally, no longer overridden by the system language.
 
 
 > DeepSeek Harness（DSH）插件：右下角一颗「字」悬浮球，点开字体 DIY 面板，整站字体 / 颜色 / 字号随你调。

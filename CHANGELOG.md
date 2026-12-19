@@ -1,3 +1,13 @@
+## 1.5.22 — 2026-12-19
+
+界面：中文恢复 v1.5.16 原布局；折行（自动拐行）只对非中文语言生效（issue #4 布局回归修复）
+
+- **中文（zh）走原布局基线**：面板按钮、头部、工具栏、颜色行、随机/出厂按钮、主题块、卡片按钮、框选条全部还原为 v1.5.16 的规则（固定高度 `var(--fe-h-md)`、`flex:1 1 0`、`nowrap`、头部动作区不换行），中文界面与 1.5.16 逐条一致。
+- **折行只给非中文**：1.5.21 的长词折行规则整体搬到 `panelCss()` 末尾的专属覆盖块，选择器一律带 `:not([data-fe-lang=zh])`（面板）+ `:not([data-fe-lang=zh])`（框选条），特异性高于基线，只在当前语言不是中文时命中；俄语/德语/葡萄牙语等长词语言照旧自动拐行，不会溢出面板。
+- **语言属性写入 DOM**：新增 `syncLangAttr()`，在面板构建挂载后、`updateLangTexts()` 刷新时、框选条创建时把当前生效语言写入 `#dsh-fe-panel[data-fe-lang]` / `#dsh-fe-pickbar[data-fe-lang]`；手选语言重建面板、系统语言变化时属性随之更新，CSS 即时切换布局。
+- 窄宽媒体查询（≤340px）同样只对非中文生效：`@media (max-width:340px){#dsh-fe-panel:not([data-fe-lang=zh]) .dsh-fe-header-actions{…}}`。
+- 测试：jsdom 加载真实 `client.js` 对 zh / en / ru / ja 四种语言取计算样式 —— zh 下 `.dsh-fe-u-rand` 为 `flex-basis:0px; height:var(--fe-h-md); white-space:nowrap`、工具栏按钮 `flex-basis:92px`、头部按钮 `flex-grow:0`；en/ru/ja 下均为 `flex-basis:auto; height:auto; white-space:normal; overflow-wrap:anywhere`、工具栏 `flex-basis:auto`，四语 `data-fe-lang` 与当前语言一致。
+
 ## 1.5.21 — 2026-12-19
 
 交互：面板内恢复语言下拉，手选即整块刷新并本地记住；按钮/头部在窄宽下自动拐行（issue #4 最终形态）

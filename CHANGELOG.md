@@ -1,3 +1,14 @@
+## 1.5.23 — 2026-12-19
+
+界面：语言下拉展开列表明暗可读；悬浮球随语言切换「字」↔「Aa」（issue #4 多语言体验补丁）
+
+- **语言下拉看不清的根因**：此前只给 `<select>` 设了半透明深底浅字，Windows 下原生 `<option>` 弹层并不继承 —— 弹成白底、字是浅灰，几乎不可读。现为下拉显式配齐明暗两套 option 令牌：暗色 `--fe-opt-bg:#1c2029` / `--fe-opt-fg:#eef1f6` / 选中 `--fe-opt-sel:#2f4f86` / `--fe-opt-sel-fg:#ffffff`；浅色主题（`data-fe-tone=light`）白底 `#ffffff`、深字 `#1f2329`、选中 `#dbe7ff` / `#0b1b33`。
+- **原生弹层跟随主题**：`#dsh-fe-panel .dsh-fe-lang-sel` 加 `color-scheme:dark`，浅色主题下为 `light`；`option` 显式设 `background-color` / `color` / `font-family:var(--fe-font)` / `font-size:var(--fe-fs-sm)` / 字重 500，`option:checked` 用高亮底 + 对比字 + 字重 600。8 种语言选项在任何主题下都清晰可读。
+- **悬浮球随语言换字**：新增 `ballGlyph()` —— 中文（zh）显示「字」，其余 8 种语言显示拉丁字母标识「Aa」。`syncLangAttr()` 同步写入 `textContent` 与 `data-fe-glyph="cjk|latin"`，覆盖首次构建、手选语言重建面板、跟随系统语言变化三条路径；选回中文即恢复「字」。
+- **「Aa」也居中**：`#dsh-fe-toggle[data-fe-glyph=latin]` 使用 `'Segoe UI','Helvetica Neue',Arial,system-ui,sans-serif`、13px、字重 800、`letter-spacing:-.2px`、`line-height:1`；容器仍是 34×34 圆球，居中方式不变，hover 仍只缩放 1.08。中文「字」保持原 11px 样式。
+- **中文布局零改动**：1.5.22 的基线/覆盖规则未动，本次只新增 option 配色、color-scheme 与悬浮球字形规则。
+- 测试：jsdom 加载真实 `client.js`（`dom11.js`）—— 初始 zh 球为「字」`data-fe-glyph=cjk` 11px/800；手选 en → 「Aa」`latin` 13px、面板 `data-fe-lang=en`、标题英文；选回 zh → 「字」；选 ja → 「Aa」且标题日文；样式文本含明暗 option 令牌、`color-scheme`、`option:checked` 规则。Edge 渲染快照（测试专用绝对定位）目视：zh 白球深色「字」居中，en「Aa」加粗居中，无溢出。
+
 ## 1.5.22 — 2026-12-19
 
 界面：中文恢复 v1.5.16 原布局；折行（自动拐行）只对非中文语言生效（issue #4 布局回归修复）
